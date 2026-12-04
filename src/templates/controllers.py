@@ -26,8 +26,8 @@ def create_trainee(trainee: TraineeModel):
 #Obtener todos los aprendices
 def get_all_trainees():
     trainees = []
-    for trainees in collection.find():
-        trainees.append(helper_trainee(trainees))
+    for trainee in collection.find():
+        trainees.append(helper_trainee(trainee))
     return trainees
 
 
