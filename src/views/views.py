@@ -5,7 +5,7 @@ BASE_URL = "https://t1-fastapi-jk1f.onrender.com/trainees"
 # Render (plan gratuito) puede tardar en "despertar" el servicio, por eso el timeout es largo.
 TIMEOUT = 60
 
-# Campos del trainee: (nombre_en_la_API, tipo). AJUSTA esta lista a tu TraineeModel.
+# Campos del trainee: (nombre_en_la_API, tipo).
 FIELDS = [
     ("document", str),
     ("firstname", str),
@@ -16,10 +16,7 @@ FIELDS = [
     ("record_number", int),
 ]
 
-
-# ---------------------------------------------------------------------------
 # Utilidades
-# ---------------------------------------------------------------------------
 def pedir_valor(nombre, tipo, actual=None):
     """Pide un valor por consola. Si 'actual' existe, Enter conserva el valor."""
     while True:
@@ -33,8 +30,7 @@ def pedir_valor(nombre, tipo, actual=None):
         try:
             return tipo(texto)
         except ValueError:
-            print(f"  Valor invalido, debe ser de tipo {tipo.__name__}.")
-
+            print(f"  Valor invalido, debe ser de tipo {tipo.__name__}")
 
 def pedir_datos(actual=None):
     datos = {}
@@ -43,12 +39,10 @@ def pedir_datos(actual=None):
         datos[nombre] = pedir_valor(nombre, tipo, valor_actual)
     return datos
 
-
 def mostrar_trainee(t):
     print("-" * 40)
     for clave, valor in t.items():
         print(f"{clave}: {valor}")
-
 
 def manejar_respuesta(resp):
     """Devuelve el JSON si todo salio bien; si no, imprime el error y devuelve None."""
@@ -69,17 +63,14 @@ def llamar(metodo, url, **kwargs):
     try:
         resp = requests.request(metodo, url, timeout=TIMEOUT, **kwargs)
     except requests.exceptions.Timeout:
-        print("\nLa API tardo demasiado en responder. Intenta de nuevo.")
+        print("\nLa API tardo demasiado en responder. Intenta de nuevo")
         return None
     except requests.exceptions.ConnectionError:
         print("\nNo se pudo conectar con la API. Revisa tu internet o la URL.")
         return None
     return manejar_respuesta(resp)
 
-
-# ---------------------------------------------------------------------------
 # Opciones del menu
-# ---------------------------------------------------------------------------
 def listar_trainees():
     data = llamar("GET", BASE_URL + "/")
     if data is None:
@@ -91,13 +82,11 @@ def listar_trainees():
     for t in data:
         mostrar_trainee(t)
 
-
 def buscar_trainee():
     id_ = input("ID del trainee: ").strip()
     data = llamar("GET", f"{BASE_URL}/{id_}")
     if data:
         mostrar_trainee(data)
-
 
 def crear_trainee():
     print("\nDatos del nuevo trainee:")
@@ -106,7 +95,6 @@ def crear_trainee():
     if data is not None:
         print("\nTrainee creado correctamente:")
         mostrar_trainee(data)
-
 
 def actualizar_trainee():
     id_ = input("ID del trainee a actualizar: ").strip()
@@ -120,7 +108,6 @@ def actualizar_trainee():
         print("\nTrainee actualizado:")
         mostrar_trainee(data)
 
-
 def eliminar_trainee():
     id_ = input("ID del trainee a eliminar: ").strip()
     confirmar = input("Seguro que deseas eliminarlo? (s/n): ").strip().lower()
@@ -131,10 +118,7 @@ def eliminar_trainee():
     if data is not None:
         print("\nTrainee eliminado correctamente.")
 
-
-# ---------------------------------------------------------------------------
 # Menu principal
-# ---------------------------------------------------------------------------
 OPCIONES = {
     "1": ("Listar todos los trainees", listar_trainees),
     "2": ("Buscar trainee por ID", buscar_trainee),
@@ -142,7 +126,6 @@ OPCIONES = {
     "4": ("Actualizar trainee", actualizar_trainee),
     "5": ("Eliminar trainee", eliminar_trainee),
 }
-
 
 def menu():
     while True:
